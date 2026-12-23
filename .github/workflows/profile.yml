@@ -1,4 +1,4 @@
-name: Update years.svg
+name: Update profile
 
 on:
   schedule:
@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: years
+  group: profile
 
 jobs:
   update:
@@ -23,14 +23,19 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: python3 scripts/update_years.py "$GITHUB_REPOSITORY_OWNER"
 
+      - name: Refresh Recent work
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/update_recent.py "$GITHUB_REPOSITORY_OWNER"
+
       - name: Commit if it changed
         run: |
-          if [ -z "$(git status --porcelain -- years.svg)" ]; then
+          if [ -z "$(git status --porcelain -- README.md years.svg)" ]; then
             echo "Nothing to commit."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add years.svg
-          git commit -m "Update years.svg"
+          git add README.md years.svg
+          git commit -m "Update profile"
           git push
